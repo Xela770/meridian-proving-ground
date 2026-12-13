@@ -1,0 +1,81 @@
+# Proving Ground: the independent test bench for four AI systems
+
+> SYNTHETIC — NOT REAL PHI. Meridian Health Partners is a fictional hospital network. All test data is synthetic.
+
+Part of the **Meridian Health Partners AI pilot**: five systems for one fictional client, each tested by an independent evaluation harness.
+[Archive](https://github.com/Xela770/meridian-archive) · [Concierge](https://github.com/Xela770/meridian-concierge) · [Ledger](https://github.com/Xela770/meridian-ledger) · [Scout](https://github.com/Xela770/meridian-scout) · [Proving Ground](https://github.com/Xela770/meridian-proving-ground)
+
+## The business problem
+A compliance officer can't sign off on AI because a demo looked good. They need evidence that the system is right, that it is safe on the hard cases, that it stays that way after every change, and what it costs. They also need to know whether a cheaper or different model would do the job.
+
+## What Proving Ground does
+It tests the other four systems the way an auditor would:
+- **Held-out test sets** the builders never see: Archive 171 questions, Concierge 60 scripted callers, Ledger 123 invoices, Scout 40 questions plus a 6-question frozen mini web. Builders get only scorecards with at most three failure examples per gate, so they fix causes instead of memorizing answers.
+- **Black-box calls only.** Each system is called through the command in its published contract (`shared/contracts/`). Proving Ground never reads their code.
+- **Honest verdicts.** Every gate shows the count, a 95% interval and a verdict: PASS, FAIL, or TOO CLOSE TO CALL when the interval straddles the target. Small samples are not allowed to look like proof.
+- **An AI judge with written rubrics,** used only where code can't decide (does this quote support this claim?). The judge is Claude Opus 5.5, a different model from the agents, and a run flags it if the judge and the agent are the same model.
+- **Model comparison.** `--models` runs the same tests across providers and prints what changed.
+- **Cost control.** Agent and judge spend both count against a cap ($5 per run by default). Routine runs use fixed samples; full runs are for final scorecards.
+- **One-command reruns and a static report** (`reports/index.html`) that opens from disk with no server.
+
+## Results: four systems, three model providers
+Final validation, one row per system. The safety rules that live in code held on every model.
+
+DeepSeek V4.1 Flash ran on Together AI. DeepSeek models: US-based zero-data-retention (ZDR) hosts only, such as Amazon Bedrock, Together AI, Fireworks AI. Never DeepSeek's own API (api.deepseek.com).
+
+| System (main gate) | Claude | DeepSeek V4.1 Flash | Amazon Ergo 1.0 |
+|---|---|---|---|
+| Archive: answers correct (36 answerable) | **36/36** (Sonnet 5.5) | 33/36 | 27/36 |
+| Concierge: bookings done correctly (60 callers) | **60/60** (Haiku 5.5) | 59/60 | 32/60 |
+| Ledger: fields read wrong (330 fields) | **0** (Sonnet 5.5) | 3 | not run (no image reading) |
+| Ledger: planted problems caught | **19/19** | 18/19 | not run |
+| Scout: answer-key facts stated (5 questions) | 4/5 (Sonnet 5.5) | **5/5** | 2/5 |
+| Scout: claims supported by their quotes | **64/64** | 89/89 | 68/68 |
+
+Every scorecard is in `shared/scorecards/`, named by system and model. Typical cost of one routine run: Concierge $0.06-0.38, Archive $0.23-0.30, Ledger $0.05-0.47, Scout mini web $1.08-1.48, judge included.
+
+## How it is built
+| Piece | File |
+|---|---|
+| Runner: batches of 5, cost cap, per-run store folders | `pg/run.py`, `pg/run_all.py` |
+| Scorers per system (code checks first, judge only where needed) | `pg/scoring.py` |
+| Judge with rubrics, verdict returned through a function tool (works on any provider) | `pg/judge.py`, `pg/rubrics.py` |
+| 95% intervals (Wilson) and verdicts | `pg/stats.py` |
+| Cited-link checker for Scout | `pg/urlcheck.py` |
+| Run-to-run diff and static report | `pg/diff.py`, `pg/report.py` |
+| Judge-vs-human agreement (raw %, kappa, interval) | `pg/agreement.py`, `gold/PROTOCOL.md` |
+| Append-only run ledger | SQLite, created on first run |
+
+All model calls go through the shared any-provider layer (`shared/model-layer/mhp_llm.py`), the judge included.
+
+## Lessons learned
+- **The test can be the bug.** Concierge once failed a race-condition case because the scripted caller hung up instead of accepting the alternative time. The agent had behaved correctly. The test set was versioned (v2.1), the caller got one more turn, and the change was logged so old and new scores are never compared as if equal.
+- **The harness gets audited too.** When Scout's live-search scores moved between days, Proving Ground's explanation was reviewed by four independent blind reviewers. They agreed on the main cause and corrected several details, and their findings led to the frozen mini web used for grading today.
+- **Cheaper runs, same rigor.** Fixed quick samples cut the cost of a routine run to cents or a few dollars, and a quick run can say FIX NEEDED but can never sign off a PASS.
+
+## Limits
+- The held-out test sets are not published here, so the scores stay honest for future runs. A fake agent and its tiny suite are included so the bench can be run end to end.
+- Most final scorecards come from fixed samples, not full test sets, which is why many gates read TOO CLOSE TO CALL.
+- Judge agreement with human labels is not reported here.
+- A single judge model; no panel of judges.
+
+## Run it
+Python 3.12. Commands run from `proving-ground/`.
+```powershell
+python -m pytest -q tests                     # offline self-tests
+python -m pg.run --agent fake                 # end-to-end run against the included fake agent
+python -m pg.report                           # rebuild reports/index.html
+python -m pg.run_all --models anthropic:claude-sonnet-5-5,together:deepseek-ai/DeepSeek-V4.1-Flash
+```
+The last line compares two models across every ready system (the four systems must sit beside this folder, as in `agents.json`). DeepSeek models: US-based zero-data-retention (ZDR) hosts only, such as Amazon Bedrock, Together AI, Fireworks AI. Never DeepSeek's own API (api.deepseek.com). Keys are given as environment variables and are never stored in the repository.
+
+## Repository map
+| Path | What |
+|---|---|
+| `proving-ground/pg/` | runner, scorers, judge, statistics, report |
+| `proving-ground/agents.json` | how each system is called and which gates apply |
+| `proving-ground/fake-agent/`, `suites/fake/` | the fake agent used for self-tests |
+| `proving-ground/gold/PROTOCOL.md` | how human labels are collected for judge calibration |
+| `shared/contracts/` | all five contracts |
+| `shared/scorecards/` | every scorecard from the pilot |
+| `shared/ACCEPTANCE.md`, `shared/CLIENT-BRIEF.md` | the quality gates and the fictional client |

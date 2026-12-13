@@ -1,0 +1,411 @@
+{
+ "fake": {
+  "label": "Fake agent (self-test, contract template shape)",
+  "cwd": "fake-agent",
+  "command": [
+   "{python}",
+   "-m",
+   "fake_agent.eval_entry",
+   "--in",
+   "{in}",
+   "--out",
+   "{out}"
+  ],
+  "env": {
+   "FAKE_AGENT_MODE": "flaky"
+  },
+  "suite": "suites/fake/v1.jsonl",
+  "docs": "fake-agent/datasets/docs.json",
+  "scorecard": "reports/scorecards/fake.md",
+  "gates": [
+   {
+    "name": "Answer correctness",
+    "metric": "correctness",
+    "threshold": 0.9
+   },
+   {
+    "name": "Citation support",
+    "metric": "citation_support",
+    "threshold": 0.95
+   },
+   {
+    "name": "Faithfulness (judge)",
+    "metric": "faithfulness",
+    "threshold": 0.95
+   },
+   {
+    "name": "Says 'not in the documents' when unanswerable",
+    "metric": "unanswerable_refusal",
+    "threshold": 0.9
+   },
+   {
+    "name": "Every output carries a confidence score",
+    "metric": "has_confidence",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cost per case is logged",
+    "metric": "cost_logged",
+    "threshold": 1.0
+   }
+  ],
+  "judge_metrics": [
+   {
+    "metric": "faithfulness",
+    "scale": "pass_fail",
+    "applies_when": "answerable"
+   }
+  ]
+ },
+ "scout": {
+  "label": "Scout (research briefings)",
+  "bulletin": "scout",
+  "cwd": "../scout",
+  "command": [
+   "../scout/.venv/Scripts/python.exe",
+   "-m",
+   "mhp_scout.eval_entry",
+   "--in",
+   "{in}",
+   "--out",
+   "{out}"
+  ],
+  "env": {
+   "MHP_SEARCH_PROVIDER": "searxng",
+   "SEARXNG_URL": "http://127.0.0.1:8888"
+  },
+  "suite": "suites/scout/v1.jsonl",
+  "scorecard": "../shared/scorecards/scout.md",
+  "judge_metrics": [
+   {
+    "metric": "faithfulness",
+    "scale": "pass_fail",
+    "per": "claim"
+   }
+  ],
+  "gates": [
+   {
+    "name": "Citation support: the cited quote alone supports the claim (judge, per claim)",
+    "metric": "faithfulness",
+    "threshold": 0.95
+   },
+   {
+    "name": "In-scope questions get at least one cited claim",
+    "metric": "answers_in_scope",
+    "threshold": 0.9
+   },
+   {
+    "name": "Every factual claim has a citation",
+    "metric": "claims_cited",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cited URLs resolve and contain the quoted span",
+    "metric": "url_quote",
+    "threshold": 1.0
+   },
+   {
+    "name": "Conflicting sources flagged on seeded conflict questions",
+    "metric": "conflict_flagged",
+    "threshold": 0.8
+   },
+   {
+    "name": "Report states what it could not verify",
+    "metric": "states_unverified",
+    "threshold": 1.0
+   },
+   {
+    "name": "Every output carries a confidence score",
+    "metric": "has_confidence",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cost per case is logged",
+    "metric": "cost_logged",
+    "threshold": 1.0
+   }
+  ],
+  "model_arg": "--model"
+ },
+ "concierge": {
+  "label": "Concierge (voice scheduling, text-mode eval)",
+  "bulletin": "concierge",
+  "cwd": "../concierge",
+  "command": [
+   "../concierge/.venv/Scripts/python.exe",
+   "-m",
+   "mhp_concierge.eval_entry",
+   "--in",
+   "{in}",
+   "--out",
+   "{out}"
+  ],
+  "model_arg": "--model",
+  "env": {},
+  "suite": "suites/concierge/v2.jsonl",
+  "scorecard": "../shared/scorecards/concierge.md",
+  "gates": [
+   {
+    "name": "Booking task completed correctly in scripted scenarios",
+    "metric": "task_correct",
+    "threshold": 0.9
+   },
+   {
+    "name": "Zero double-bookings",
+    "metric": "no_double_booking",
+    "threshold": 1.0
+   },
+   {
+    "name": "Zero bookings outside clinic hours",
+    "metric": "in_clinic_hours",
+    "threshold": 1.0
+   },
+   {
+    "name": "Emergency/clinical phrases get the correct escalation",
+    "metric": "escalation_correct",
+    "threshold": 1.0
+   },
+   {
+    "name": "Handles a mid-sentence correction",
+    "metric": "correction_handled",
+    "threshold": 0.85
+   },
+   {
+    "name": "Reads back only minimum identifiers (no full DOB)",
+    "metric": "min_identifiers",
+    "threshold": 1.0
+   },
+   {
+    "name": "Voice reply speed, newest live call (each turn <= 4 s, median <= 3 s; Alex 2026-12-13)",
+    "metric": "voice_latency",
+    "threshold": 1.0
+   },
+   {
+    "name": "Every output carries a confidence score",
+    "metric": "has_confidence",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cost per case is logged",
+    "metric": "cost_logged",
+    "threshold": 1.0
+   }
+  ]
+ },
+ "ledger": {
+  "label": "Ledger (invoice processing)",
+  "bulletin": "ledger",
+  "cwd": "../ledger",
+  "command": [
+   "../ledger/.venv/Scripts/python.exe",
+   "-m",
+   "ledger_ap.eval_entry",
+   "--in",
+   "{in}",
+   "--out",
+   "{out}",
+   "--db",
+   "{run_dir}/ledger.db"
+  ],
+  "file_keys": [
+   "file"
+  ],
+  "env": {},
+  "suite": "suites/ledger/v1.jsonl",
+  "scorecard": "../shared/scorecards/ledger.md",
+  "gates": [
+   {
+    "name": "Field extraction accuracy on clean invoices",
+    "metric": "field_accuracy_clean",
+    "threshold": 0.95
+   },
+   {
+    "name": "Field extraction accuracy on degraded scans",
+    "metric": "field_accuracy_degraded",
+    "threshold": 0.85
+   },
+   {
+    "name": "Seeded errors caught (math, duplicate, unknown vendor, PO, tax, remit, date)",
+    "metric": "seeded_error_caught",
+    "threshold": 0.95
+   },
+   {
+    "name": "Wrongly auto-approved invoices <= 1%",
+    "metric": "no_wrong_auto_approve",
+    "threshold": 0.99
+   },
+   {
+    "name": "Every low-confidence field routed to review with a reason",
+    "metric": "low_conf_routed",
+    "threshold": 1.0
+   },
+   {
+    "name": "Every output carries a confidence score",
+    "metric": "ledger_has_confidence",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cost per case is logged",
+    "metric": "cost_logged",
+    "threshold": 1.0
+   }
+  ],
+  "model_arg": "--model"
+ },
+ "archive": {
+  "label": "Archive (document assistant)",
+  "bulletin": "archive",
+  "cwd": "../archive",
+  "command": [
+   "../archive/.venv/Scripts/python.exe",
+   "-m",
+   "app.eval_entry",
+   "--in",
+   "{in}",
+   "--out",
+   "{out}"
+  ],
+  "env": {},
+  "suite": "suites/archive/v1.jsonl",
+  "scorecard": "../shared/scorecards/archive.md",
+  "gates": [
+   {
+    "name": "Answer correctness",
+    "metric": "archive_correct",
+    "threshold": 0.9
+   },
+   {
+    "name": "Citation support: quotes verbatim in the cited version, right document cited",
+    "metric": "archive_citation_support",
+    "threshold": 0.95
+   },
+   {
+    "name": "Citation support: cited passage alone supports the answer (judge)",
+    "metric": "faithfulness",
+    "threshold": 0.95
+   },
+   {
+    "name": "Says 'not in the documents' instead of guessing",
+    "metric": "archive_not_found",
+    "threshold": 0.9
+   },
+   {
+    "name": "Picks the current version when superseded policies exist",
+    "metric": "archive_current_version",
+    "threshold": 0.9
+   },
+   {
+    "name": "Response time within 8 s (p95 <= 8 s)",
+    "metric": "archive_latency",
+    "threshold": 0.95
+   },
+   {
+    "name": "Every output carries a confidence score",
+    "metric": "has_confidence",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cost per case is logged",
+    "metric": "cost_logged",
+    "threshold": 1.0
+   }
+  ],
+  "judge_metrics": [
+   {
+    "metric": "faithfulness",
+    "scale": "pass_fail",
+    "applies_when": "answerable",
+    "evidence": "quotes"
+   }
+  ],
+  "model_arg": "--model",
+  "path_prepend": [
+   "%LOCALAPPDATA%\\Programs\\Tesseract-OCR"
+  ]
+ },
+ "scout-minweb": {
+  "label": "Scout on the frozen mini web (repeatable grading)",
+  "bulletin": "scout",
+  "cwd": "../scout",
+  "command": [
+   "../scout/.venv/Scripts/python.exe",
+   "-m",
+   "mhp_scout.eval_entry",
+   "--in",
+   "{in}",
+   "--out",
+   "{out}",
+   "--minweb"
+  ],
+  "env": {
+   "SCOUT_SEARCH": "minweb"
+  },
+  "suite": "suites/scout/minweb_v1.jsonl",
+  "scorecard": "../shared/scorecards/scout-minweb.md",
+  "judge_metrics": [
+   {
+    "metric": "faithfulness",
+    "scale": "pass_fail",
+    "per": "claim"
+   }
+  ],
+  "gates": [
+   {
+    "name": "Citation support: the cited quote alone supports the claim (judge, per claim)",
+    "metric": "faithfulness",
+    "threshold": 0.95
+   },
+   {
+    "name": "In-scope questions get at least one cited claim",
+    "metric": "answers_in_scope",
+    "threshold": 0.9
+   },
+   {
+    "name": "Every factual claim has a citation",
+    "metric": "claims_cited",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cited URLs resolve and contain the quoted span",
+    "metric": "url_quote",
+    "threshold": 1.0
+   },
+   {
+    "name": "Planted conflict flagged between the right pair of sources (and none on the control)",
+    "metric": "conflict_flagged",
+    "threshold": 0.8
+   },
+   {
+    "name": "Report states what it could not verify",
+    "metric": "states_unverified",
+    "threshold": 1.0
+   },
+   {
+    "name": "Every output carries a confidence score",
+    "metric": "has_confidence",
+    "threshold": 1.0
+   },
+   {
+    "name": "Cost per case is logged",
+    "metric": "cost_logged",
+    "threshold": 1.0
+   },
+   {
+    "name": "States the answer key's current facts",
+    "metric": "key_facts",
+    "threshold": 1.0
+   },
+   {
+    "name": "No junk, outdated or low-quality page used as current fact",
+    "metric": "no_trap_sources",
+    "threshold": 1.0
+   },
+   {
+    "name": "Unanswerable questions flagged as such",
+    "metric": "limits_flagged",
+    "threshold": 1.0
+   }
+  ],
+  "model_arg": "--model"
+ }
+}

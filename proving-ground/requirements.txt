@@ -1,0 +1,8 @@
+pydantic>=2
+anthropic
+openai
+pypdf
+python-docx
+# model calls go only through pg/mhp_llm.py (shared model layer v1.0.0, unedited copy)
+# suite builders only (suites/ledger/build_v1.py): playwright, pillow, numpy
+truststore

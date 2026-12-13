@@ -1,0 +1,17 @@
+[
+  {"_marker": "SYNTHETIC — NOT REAL PHI", "doc_id": "POL-VIS-004", "version": "3", "title": "Visitor Policy",
+   "sections": [
+     {"id": "POL-VIS-004 §2.1", "text": "Adult visitors are allowed between 8 AM and 8 PM on general medical floors."},
+     {"id": "POL-VIS-004 §2.2", "text": "Pediatric units allow two parents or guardians at the bedside at any hour."},
+     {"id": "POL-VIS-004 §3.1", "text": "Visitors with fever or cough must wear a mask and check in at the front desk."}
+   ]},
+  {"_marker": "SYNTHETIC — NOT REAL PHI", "doc_id": "POL-HH-011", "version": "5", "title": "Hand Hygiene",
+   "sections": [
+     {"id": "POL-HH-011 §1.1", "text": "Staff must use alcohol hand rub before and after every patient contact."},
+     {"id": "POL-HH-011 §1.2", "text": "Soap and water is required after caring for patients with diarrhea."}
+   ]},
+  {"_marker": "SYNTHETIC — NOT REAL PHI", "doc_id": "POL-IT-020", "version": "2", "title": "Badge Access",
+   "sections": [
+     {"id": "POL-IT-020 §4.3", "text": "Lost staff badges must be reported to security within one hour so access can be disabled."}
+   ]}
+]

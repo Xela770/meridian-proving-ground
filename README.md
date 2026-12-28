@@ -28,7 +28,7 @@ It tests the other four systems the way an auditor would:
 ## Results: four systems, three model providers
 The Claude results come from 136 test cases: Archive 40, Concierge 60, Ledger 30 and Scout's mini web 6. Archive and Ledger used fixed samples of their larger sets.
 
-**These scores show repaired systems, not first tries.** Fixes were checked on the same cases that exposed the problems. Concierge's code and tests name seven of its 60 callers, and Scout's mini web was written by its builder, so neither is a blind test.
+**These scores show repaired systems, not first tries.** Fixes were checked on the same cases that exposed the problems. Concierge's code and tests name seven of its 60 callers, and Scout's mini web was written by its builder, so neither is a blind test. On 60 new callers, run once on 2026-12-28, Concierge got 56 right and missed its booking target: 26 of 30 (87%) against 90%. Details are in [its README](https://github.com/Xela770/meridian-concierge#results).
 
 DeepSeek V4.1 Flash ran on Together AI. DeepSeek models: US-based zero-data-retention (ZDR) hosts only, such as Amazon Bedrock, Together AI, Fireworks AI. Never DeepSeek's own API (api.deepseek.com).
 

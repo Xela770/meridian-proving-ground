@@ -41,7 +41,7 @@ DeepSeek V4.1 Flash ran on Together AI. DeepSeek models: US-based zero-data-rete
 | Scout: answer-key facts stated (5 questions) | 4/5 (Sonnet 5.5) | **5/5** | 2/5 |
 | Scout: claims supported by their quotes | **64/64** | 89/89 | 68/68 |
 
-**Scout on live search did poorly.** In the live run on record (three questions, Claude), one question got a cited claim and none of the three known disagreements between sources was flagged. See [its scorecard](shared/scorecards/scout.md).
+**Scout on live search did poorly.** In the live run on record (three questions, Claude), one question got a cited claim and none of the three known disagreements between sources was flagged. See [its scorecard](shared/scorecards/scout.md). That run came before the conflict check was tightened, but Scout flagged no conflicts at all, so a stricter check couldn't change the result. All three mini-web runs used the tightened check. The live-search check itself was never tightened: it still accepts any flag that contains an expected keyword.
 
 **Every scorecard is headed FIX NEEDED.** The heading clears only when every check passes, and TOO CLOSE TO CALL does not count as a pass. On Claude, Archive, Concierge and Ledger failed no check. Scout failed two on the mini web and two on live search.
 

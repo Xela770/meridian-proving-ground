@@ -43,7 +43,7 @@ DeepSeek V4.1 Flash ran on Together AI. DeepSeek models: US-based zero-data-rete
 
 **Scout on live search did poorly.** In the live run on record (three questions, Claude), one question got a cited claim and none of the three known disagreements between sources was flagged. See [its scorecard](shared/scorecards/scout.md). That run came before the conflict check was tightened, but Scout flagged no conflicts at all, so a stricter check couldn't change the result. All three mini-web runs used the tightened check. The live-search check itself was never tightened: it still accepts any flag that contains an expected keyword.
 
-**Every scorecard is headed FIX NEEDED.** The heading clears only when every check passes, and TOO CLOSE TO CALL does not count as a pass. On Claude, Archive, Concierge and Ledger failed no check. Scout failed two on the mini web and two on live search.
+**Every scorecard is headed FIX NEEDED.** The heading clears only when every check passes, and TOO CLOSE TO CALL does not count as a pass. On Claude, Archive, Concierge and Ledger failed no check. Scout failed two on the mini web and two on live search. The two mini-web misses came from grading rules that were fixed right after that run. Under the fixed rules, the same answers score 5/5 on key facts and 6/6 on sources. The published 4/5 and 5/6 stay, because the rules changed after the answers were seen.
 
 Every scorecard is in `shared/scorecards/`, named by system and model. Typical cost of one routine run: Concierge $0.06-0.38, Archive $0.23-0.30, Ledger $0.05-0.47, Scout mini web $1.08-1.48, judge included.
 

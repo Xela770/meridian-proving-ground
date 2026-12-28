@@ -17,16 +17,18 @@ Each lesson: what the AI coding agent did by default, and the human decision tha
 
 ## What Proving Ground does
 It tests the other four systems the way an auditor would:
-- **Held-out test sets** the builders never see: Archive 171 questions, Concierge 60 scripted callers, Ledger 123 invoices, Scout 40 questions plus a 6-question frozen mini web. Builders get only scorecards with at most three failure examples per gate, so they fix causes instead of memorizing answers.
+- **Separate test sets** in a folder the builders can't open: Archive 171 questions, Concierge 60 scripted callers, Ledger 123 invoices, Scout 40 live-search questions. Scout also has a frozen mini web of 6 questions, which its own builder wrote. Builders get scorecards with at most three failure examples per gate, so they fix causes instead of memorizing answers. Concierge's builder was also given records of its failed calls.
 - **Black-box calls only.** Each system is called through the command in its published contract (`shared/contracts/`). Proving Ground never reads their code.
-- **Honest verdicts.** Every gate shows the count, a 95% interval and a verdict: PASS, FAIL, or TOO CLOSE TO CALL when the interval straddles the target. Small samples are not allowed to look like proof.
+- **Honest verdicts.** Every gate shows the count, a 95% interval and a verdict: PASS, FAIL, or TOO CLOSE TO CALL when the interval straddles the target. For a 100% target (and a 99% target in a small sample), one miss is a FAIL and no misses is a PASS, however few the cases, so read the interval beside it.
 - **An AI judge with written rubrics,** used only where code can't decide (does this quote support this claim?). The judge is Claude Opus 5.5, a different model from the agents, and a run flags it if the judge and the agent are the same model.
 - **Model comparison.** `--models` runs the same tests across providers and prints what changed.
 - **Cost control.** Agent and judge spend both count against a cap ($5 per run by default). Routine runs use fixed samples; full runs are for final scorecards.
 - **One-command reruns and a static report** (`reports/index.html`) that opens from disk with no server.
 
 ## Results: four systems, three model providers
-Final validation, one row per system. The safety rules that live in code held on every model.
+The Claude results come from 136 test cases: Archive 40, Concierge 60, Ledger 30 and Scout's mini web 6. Archive and Ledger used fixed samples of their larger sets.
+
+**These scores show repaired systems, not first tries.** Fixes were checked on the same cases that exposed the problems. Concierge's code and tests name seven of its 60 callers, and Scout's mini web was written by its builder, so neither is a blind test.
 
 DeepSeek V4.1 Flash ran on Together AI. DeepSeek models: US-based zero-data-retention (ZDR) hosts only, such as Amazon Bedrock, Together AI, Fireworks AI. Never DeepSeek's own API (api.deepseek.com).
 
@@ -38,6 +40,10 @@ DeepSeek V4.1 Flash ran on Together AI. DeepSeek models: US-based zero-data-rete
 | Ledger: planted problems caught | **19/19** | 18/19 | not run |
 | Scout: answer-key facts stated (5 questions) | 4/5 (Sonnet 5.5) | **5/5** | 2/5 |
 | Scout: claims supported by their quotes | **64/64** | 89/89 | 68/68 |
+
+**Scout on live search did poorly.** In the live run on record (three questions, Claude), one question got a cited claim and none of the three known disagreements between sources was flagged. See [its scorecard](shared/scorecards/scout.md).
+
+**Every scorecard is headed FIX NEEDED.** The heading clears only when every check passes, and TOO CLOSE TO CALL does not count as a pass. On Claude, Archive, Concierge and Ledger failed no check. Scout failed two on the mini web and two on live search.
 
 Every scorecard is in `shared/scorecards/`, named by system and model. Typical cost of one routine run: Concierge $0.06-0.38, Archive $0.23-0.30, Ledger $0.05-0.47, Scout mini web $1.08-1.48, judge included.
 
@@ -56,9 +62,9 @@ Every scorecard is in `shared/scorecards/`, named by system and model. Typical c
 All model calls go through the shared any-provider layer (`shared/model-layer/mhp_llm.py`), the judge included.
 
 ## Limits
-- The held-out test sets are not published here, so the scores stay honest for future runs. A fake agent and its tiny suite are included so the bench can be run end to end.
+- The four systems' test sets are not published here, so the scores stay honest for future runs. A fake agent and its tiny suite are included so the bench can be run end to end.
 - Most final scorecards come from fixed samples, not full test sets, which is why many gates read TOO CLOSE TO CALL.
-- Judge agreement with human labels is not reported here.
+- The AI judge was never compared with a person's grading. The protocol in `gold/PROTOCOL.md` says judge scores should count only after 85% agreement, and that labeling was not done. It affects two checks: whether Archive's cited passage supports the answer, and whether Scout's quote supports the claim. Code scores everything else.
 - A single judge model; no panel of judges.
 
 ## Run it

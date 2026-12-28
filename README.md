@@ -12,7 +12,7 @@ A compliance officer can't sign off on AI because a demo looked good. They need 
 Each lesson: what the AI coding agent did by default, and the human decision that steered or fixed it.
 
 - **It tested at full price every time.** *Agent default:* the test bench ran full test sets, about $20 for one full Scout run. *Human correction:* I asked for lower test spend. Routine runs now use fixed samples that cost cents to a few dollars, and a sample run can report FIX NEEDED but can never sign off a PASS.
-- **Its own explanation needed checking.** *Agent default:* when Scout's live-search scores moved between days, the bench produced a confident explanation. *Human correction:* I had that explanation checked by four independent blind reviewers. They agreed on the main cause and corrected several details, and their findings led to the frozen mini web used for grading today.
+- **Its own explanation needed checking.** *Agent default:* when Scout's live-search scores moved between days, the bench produced a confident explanation. *Human correction:* I had that explanation checked by four separate AI reviewers, none of them shown it. They agreed on the main cause and corrected several details, and their findings led to the frozen mini web used for grading today.
 - **Comparisons depended on one vendor.** *Agent default:* the bench and its AI judge were built around one provider. *Human correction:* I required any model provider for everything, the judge included, and set a hosting rule for open-weight models (US zero-data-retention hosts only). That is what made the three-provider comparison above possible.
 
 ## What Proving Ground does
